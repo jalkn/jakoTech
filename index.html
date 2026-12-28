@@ -720,6 +720,16 @@ main {
         buttons.forEach((b, i) => b.classList.toggle("active", i === index));
         if (main) main.scrollTop = 0;
 
+        // Hard-stop Web Audio immediately if active
+        const audioBtn = Array.from(document.querySelectorAll("#inspector button"))
+          .find((b) => /AUDIO:\s*ON/i.test(b.textContent || ""));
+        if (audioBtn) audioBtn.click();
+
+        // Fallback: suspend any exposed AudioContext instance
+        if (window.audioCtx && window.audioCtx.state === "running") {
+          window.audioCtx.suspend();
+        }
+
         // Auto-close inspector modal (and INFO overlay) when switching projects
         const inspector = document.getElementById("inspector");
         if (inspector && (inspector.classList.contains("open") || inspector.getAttribute("aria-hidden") === "false")) {
