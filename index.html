@@ -647,7 +647,7 @@
         nextBeatTime = ts + beatIntervalMs;
       }
 
-      audioBtn.textContent = AUDIO: ;
+      setAudioLabels(`AUDIO: ${cur.phase}`, true);
       rafId = requestAnimationFrame(updateAudioLoop);
     }
 
@@ -706,6 +706,7 @@
   </script>
 </body>
 </html>
+
 
 
 
