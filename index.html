@@ -96,6 +96,33 @@
       font-weight: 500;
     }
 
+    .project-ipo {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .ipo-step {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.85rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+    }
+
+    .ipo-label {
+      display: block;
+      font-size: 0.64rem;
+      color: var(--cyan);
+      letter-spacing: 0.14em;
+      margin-bottom: 0.2rem;
+    }
+
+    .ipo-value {
+      color: var(--muted);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -226,6 +253,21 @@
         </div>
 
         <p class="project-concept"><strong>CONCEPT —</strong> Connects solar position, heart rate, and kinetic load under the SUN · BODY · HEART framework.</p>
+
+        <div class="project-ipo">
+          <div class="ipo-step">
+            <span class="ipo-label">01 // INPUT</span>
+            <span class="ipo-value">project.json (8 telemetry phases)</span>
+          </div>
+          <div class="ipo-step">
+            <span class="ipo-label">02 // PROCESS</span>
+            <span class="ipo-value">generate.py &amp; animation.py (20×12 field)</span>
+          </div>
+          <div class="ipo-step">
+            <span class="ipo-label">03 // OUTPUT</span>
+            <span class="ipo-value">diagram.svg &amp; animation.svg (10s SMIL)</span>
+          </div>
+        </div>
 
         <div class="grid">
           <figure>
@@ -375,4 +417,5 @@
   </script>
 </body>
 </html>
+
 
