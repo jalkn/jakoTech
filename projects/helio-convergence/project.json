@@ -1,0 +1,30 @@
+{
+  "project": "helio-convergence",
+  "title": "JAKO — Helio-Biokinetic Convergence System",
+  "canvas": {
+    "width": 960,
+    "height": 600,
+    "padding": 60
+  },
+  "theme": {
+    "background": "#05070A",
+    "surface": "#0B0F17",
+    "grid_line": "#1E293B",
+    "grid_node": "#334155",
+    "accent_cyan": "#00D2FE",
+    "accent_blue": "#3B82F6",
+    "text_primary": "#F8FAFC",
+    "text_muted": "#64748B"
+  },
+  "grid": {
+    "cols": 16,
+    "rows": 10
+  },
+  "telemetry": [
+    { "t": 0, "phase": "DAWN",   "solar_azimuth": 92.0,  "solar_elevation": 12.5, "bpm": 62,  "kinetic_load": 0.22 },
+    { "t": 1, "phase": "ASCENT", "solar_azimuth": 115.4, "solar_elevation": 38.0, "bpm": 88,  "kinetic_load": 0.48 },
+    { "t": 2, "phase": "ZENITH", "solar_azimuth": 178.2, "solar_elevation": 74.5, "bpm": 146, "kinetic_load": 0.91 },
+    { "t": 3, "phase": "DRIFT",  "solar_azimuth": 236.8, "solar_elevation": 46.0, "bpm": 112, "kinetic_load": 0.64 },
+    { "t": 4, "phase": "DUSK",   "solar_azimuth": 268.5, "solar_elevation": 14.0, "bpm": 68,  "kinetic_load": 0.26 }
+  ]
+}
