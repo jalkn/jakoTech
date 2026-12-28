@@ -579,6 +579,109 @@ main {
   background: var(--bg);
 }
 
+
+/* === INLINE CARD CONTROLS (NO INSPECTOR MODAL) === */
+figure img {
+  transition: transform 0.2s ease;
+  transform-origin: center center;
+}
+
+figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.inline-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.btn-tool {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+}
+
+.btn-tool:hover,
+.btn-tool.active {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: rgba(0, 210, 254, 0.08);
+}
+
+.zoom-readout {
+  font-size: 0.68rem;
+  min-width: 2.6rem;
+  text-align: center;
+  color: var(--text);
+}
+
+.inline-vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.vol-slider-inline {
+  width: 68px;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+
+/* === SINGLE-ROW INLINE CONTROL BAR === */
+figcaption {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+figcaption > span:first-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.inline-tools {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: 0.35rem;
+}
+
+.inline-tools .btn-tool,
+.inline-tools .zoom-readout,
+.inline-tools .inline-vol {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+figcaption .btn-info,
+figcaption .btn-toggle-view {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.vol-slider-inline {
+  width: 58px;
+}
+
 </style>
 </head>
 <body>
@@ -616,8 +719,15 @@ main {
             <figcaption>
               <span>MOTION LOOP (10s SMIL)</span>
               <span class="actions">
-                <button type="button" class="btn-info" data-info="01 — HELIO-BIOKINETIC CONVERGENCE&#10;Connects solar position, heart rate, and kinetic load (SUN · BODY · HEART).&#10;&#10;• Grid: 20×12 · 240 nodes · 8 telemetry phases&#10;• Input: project.json&#10;• Process: generate.py & animation.py&#10;• Output: diagram.svg & animation.svg (10s SMIL)">INFO</button>
-              <button type="button" data-trigger="projects/helio-convergence/animation.svg" data-title="01 — HELIO-BIOKINETIC // MOTION LOOP" data-alt-src="projects/helio-convergence/diagram.svg" data-alt-label="VIEW BLUEPRINT">INSPECT</button>
+                <div class="inline-tools">
+          <button type="button" class="btn-tool btn-zoom-out" title="Zoom out">−</button>
+          <span class="zoom-readout">100%</span>
+          <button type="button" class="btn-tool btn-zoom-in" title="Zoom in">+</button>
+          <button type="button" class="btn-tool btn-zoom-reset" title="Reset zoom">RESET</button>
+          <button type="button" class="btn-tool btn-audio-toggle" data-audio="off">AUDIO: OFF</button>
+          <label class="inline-vol" title="Volume">VOL <input type="range" class="vol-slider-inline" min="0" max="1" step="0.01" value="0.25" /></label>
+        </div>
+        <button type="button" class="btn-info" data-info="01 — HELIO-BIOKINETIC CONVERGENCE&#10;Connects solar position, heart rate, and kinetic load (SUN · BODY · HEART).&#10;&#10;• Grid: 20×12 · 240 nodes · 8 telemetry phases&#10;• Input: project.json&#10;• Process: generate.py & animation.py&#10;• Output: diagram.svg & animation.svg (10s SMIL)">INFO</button>
                 <button type="button" class="btn-toggle-view" data-anim="projects/helio-convergence/animation.svg" data-diagram="projects/helio-convergence/diagram.svg" data-mode="anim">DIAGRAM</button>
               </span>
             </figcaption>
@@ -642,43 +752,21 @@ main {
             <figcaption>
               <span>MOTION LOOP (SMIL PACKETS)</span>
               <span class="actions">
-                <button type="button" class="btn-info" data-info="02 — PIPELINE-TO-MOTION&#10;Transforms a JSON execution graph into a live data-flow diagram with SMIL packet streams along cubic Bezier splines.&#10;&#10;• Graph: 5 stages · 8 nodes · 9 edges · 344 ms total&#10;• Input: project.json&#10;• Process: generate.py & animation.py (Bezier)&#10;• Output: diagram.svg & animation.svg (SMIL)">INFO</button>
-              <button type="button" data-trigger="projects/pipeline-to-motion/animation.svg" data-title="02 — PIPELINE-TO-MOTION // MOTION LOOP" data-alt-src="projects/pipeline-to-motion/diagram.svg" data-alt-label="VIEW BLUEPRINT">INSPECT</button>
+                <div class="inline-tools">
+          <button type="button" class="btn-tool btn-zoom-out" title="Zoom out">−</button>
+          <span class="zoom-readout">100%</span>
+          <button type="button" class="btn-tool btn-zoom-in" title="Zoom in">+</button>
+          <button type="button" class="btn-tool btn-zoom-reset" title="Reset zoom">RESET</button>
+          <button type="button" class="btn-tool btn-audio-toggle" data-audio="off">AUDIO: OFF</button>
+          <label class="inline-vol" title="Volume">VOL <input type="range" class="vol-slider-inline" min="0" max="1" step="0.01" value="0.25" /></label>
+        </div>
+        <button type="button" class="btn-info" data-info="02 — PIPELINE-TO-MOTION&#10;Transforms a JSON execution graph into a live data-flow diagram with SMIL packet streams along cubic Bezier splines.&#10;&#10;• Graph: 5 stages · 8 nodes · 9 edges · 344 ms total&#10;• Input: project.json&#10;• Process: generate.py & animation.py (Bezier)&#10;• Output: diagram.svg & animation.svg (SMIL)">INFO</button>
                 <button type="button" class="btn-toggle-view" data-anim="projects/pipeline-to-motion/animation.svg" data-diagram="projects/pipeline-to-motion/diagram.svg" data-mode="anim">DIAGRAM</button>
               </span>
             </figcaption>
           </figure>
         </div>
       </section>
-      <div class="modal" id="inspector" role="dialog" aria-modal="true" aria-label="SVG Inspector">
-    <div class="modal-bar">
-      <div class="modal-title" id="inspector-title">INSPECTOR</div>
-      <div class="modal-controls">
-        <button type="button" id="zoom-out">−</button>
-        <span class="zoom-readout" id="zoom-readout">100%</span>
-        <button type="button" id="zoom-in">+</button>
-        <button type="button" id="zoom-reset">RESET</button>
-        <button type="button" id="modal-audio-toggle">AUDIO: OFF</button>
-        <label class="volume-control" title="Volume">VOL <input type="range" id="volume-slider" class="vol-slider" min="0" max="1" step="0.01" value="0.25" /></label>
-        <button type="button" id="toggle-mode">SWITCH</button>
-        <a class="btn-link" id="open-raw" href="#" target="_blank" rel="noopener">RAW ↗</a>
-        <button type="button" id="close-modal">CLOSE [ESC]</button>
-      </div>
-    </div>
-    <div class="modal-stage" id="modal-stage">
-      <img id="inspector-img" src="" alt="Inspected SVG" />
-    </div>
-  </div>
-
-  <script src="src/app.js" defer></script>
-  <div class="info-overlay" id="info-overlay" role="dialog" aria-modal="true" aria-label="Project Info">
-    <div class="info-card">
-      <pre id="info-text"></pre>
-      <div class="info-card-foot">
-        <button type="button" id="info-close">CLOSE</button>
-      </div>
-    </div>
-  </div>
     </main>
     <nav class="project-dock" aria-label="Projects">
       <button type="button" class="dock-btn active" data-project-target="0">01 // HELIO</button>
@@ -786,6 +874,105 @@ main {
           }
           captionLabel.textContent = isAnim ? "STATIC BLUEPRINT" : captionLabel.dataset.origLabel;
         }
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      let audioCtx = null;
+      let gainNode = null;
+      let osc = null;
+      let activeAudioBtn = null;
+
+      function stopAudio() {
+        if (osc) {
+          try { osc.stop(); osc.disconnect(); } catch (_) {}
+          osc = null;
+        }
+        if (activeAudioBtn) {
+          activeAudioBtn.dataset.audio = "off";
+          activeAudioBtn.textContent = "AUDIO: OFF";
+          activeAudioBtn.classList.remove("active");
+          activeAudioBtn = null;
+        }
+      }
+
+      function startAudio(btn, volValue) {
+        stopAudio();
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        osc = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 110;
+        gainNode.gain.value = Number(volValue) * 0.15;
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start();
+
+        btn.dataset.audio = "on";
+        btn.textContent = "AUDIO: ON";
+        btn.classList.add("active");
+        activeAudioBtn = btn;
+      }
+
+      document.addEventListener("click", (e) => {
+        const fig = e.target.closest("figure");
+        if (!fig) return;
+        const img = fig.querySelector("img");
+        const readout = fig.querySelector(".zoom-readout");
+        let zoom = Number(fig.dataset.zoom || "1");
+
+        if (e.target.closest(".btn-zoom-in")) {
+          zoom = Math.min(3, +(zoom + 0.25).toFixed(2));
+          fig.dataset.zoom = zoom;
+          if (img) img.style.transform = `scale(${zoom})`;
+          if (readout) readout.textContent = `${Math.round(zoom * 100)}%`;
+        } else if (e.target.closest(".btn-zoom-out")) {
+          zoom = Math.max(0.5, +(zoom - 0.25).toFixed(2));
+          fig.dataset.zoom = zoom;
+          if (img) img.style.transform = `scale(${zoom})`;
+          if (readout) readout.textContent = `${Math.round(zoom * 100)}%`;
+        } else if (e.target.closest(".btn-zoom-reset")) {
+          zoom = 1;
+          fig.dataset.zoom = zoom;
+          if (img) img.style.transform = "scale(1)";
+          if (readout) readout.textContent = "100%";
+        } else if (e.target.closest(".btn-audio-toggle")) {
+          const btn = e.target.closest(".btn-audio-toggle");
+          const slider = fig.querySelector(".vol-slider-inline");
+          if (btn.dataset.audio === "on") {
+            stopAudio();
+          } else {
+            startAudio(btn, slider ? slider.value : 0.25);
+          }
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        if (e.target.classList.contains("vol-slider-inline") && gainNode) {
+          gainNode.gain.value = Number(e.target.value) * 0.15;
+        }
+      });
+
+      // Reset zoom, volume, and stop audio whenever switching projects in the dock
+      document.querySelectorAll(".dock-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopAudio();
+          document.querySelectorAll("figure").forEach((fig) => {
+            fig.dataset.zoom = "1";
+            const img = fig.querySelector("img");
+            const readout = fig.querySelector(".zoom-readout");
+            const slider = fig.querySelector(".vol-slider-inline");
+            if (img) img.style.transform = "scale(1)";
+            if (readout) readout.textContent = "100%";
+            if (slider) slider.value = "0.25";
+          });
+        });
       });
     })();
   </script>
