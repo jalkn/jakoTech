@@ -605,7 +605,7 @@ footer.jako-footer {
               <span class="actions">
                 <button type="button" class="btn-info" data-info="01 — HELIO-BIOKINETIC CONVERGENCE&#10;Connects solar position, heart rate, and kinetic load (SUN · BODY · HEART).&#10;&#10;• Grid: 20×12 · 240 nodes · 8 telemetry phases&#10;• Input: project.json&#10;• Process: generate.py & animation.py&#10;• Output: diagram.svg & animation.svg (10s SMIL)">INFO</button>
               <button type="button" data-trigger="projects/helio-convergence/animation.svg" data-title="01 — HELIO-BIOKINETIC // MOTION LOOP" data-alt-src="projects/helio-convergence/diagram.svg" data-alt-label="VIEW BLUEPRINT">INSPECT</button>
-                <a class="btn-link" href="projects/helio-convergence/diagram.svg" target="_blank" rel="noopener">DIAGRAM ↗</a>
+                <button type="button" class="btn-toggle-view" data-anim="projects/helio-convergence/animation.svg" data-diagram="projects/helio-convergence/diagram.svg" data-mode="anim">DIAGRAM</button>
               </span>
             </figcaption>
           </figure>
@@ -631,7 +631,7 @@ footer.jako-footer {
               <span class="actions">
                 <button type="button" class="btn-info" data-info="02 — PIPELINE-TO-MOTION&#10;Transforms a JSON execution graph into a live data-flow diagram with SMIL packet streams along cubic Bezier splines.&#10;&#10;• Graph: 5 stages · 8 nodes · 9 edges · 344 ms total&#10;• Input: project.json&#10;• Process: generate.py & animation.py (Bezier)&#10;• Output: diagram.svg & animation.svg (SMIL)">INFO</button>
               <button type="button" data-trigger="projects/pipeline-to-motion/animation.svg" data-title="02 — PIPELINE-TO-MOTION // MOTION LOOP" data-alt-src="projects/pipeline-to-motion/diagram.svg" data-alt-label="VIEW BLUEPRINT">INSPECT</button>
-                <a class="btn-link" href="projects/pipeline-to-motion/diagram.svg" target="_blank" rel="noopener">DIAGRAM ↗</a>
+                <button type="button" class="btn-toggle-view" data-anim="projects/pipeline-to-motion/animation.svg" data-diagram="projects/pipeline-to-motion/diagram.svg" data-mode="anim">DIAGRAM</button>
               </span>
             </figcaption>
           </figure>
@@ -714,6 +714,33 @@ footer.jako-footer {
       });
 
       if (projects.length) showProject(0);
+    })();
+  </script>
+  <script>
+    (() => {
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn-toggle-view");
+        if (!btn) return;
+        const fig = btn.closest("figure");
+        const img = fig ? fig.querySelector("img") : null;
+        const captionLabel = fig ? fig.querySelector("figcaption > span:first-child") : null;
+        if (!img) return;
+
+        const isAnim = btn.getAttribute("data-mode") === "anim";
+        const nextSrc = isAnim ? btn.getAttribute("data-diagram") : btn.getAttribute("data-anim");
+
+        img.setAttribute("src", nextSrc);
+        btn.setAttribute("data-mode", isAnim ? "diagram" : "anim");
+        btn.textContent = isAnim ? "MOTION" : "DIAGRAM";
+        btn.classList.toggle("active", isAnim);
+
+        if (captionLabel) {
+          if (!captionLabel.dataset.origLabel) {
+            captionLabel.dataset.origLabel = captionLabel.textContent;
+          }
+          captionLabel.textContent = isAnim ? "STATIC BLUEPRINT" : captionLabel.dataset.origLabel;
+        }
+      });
     })();
   </script>
 </body>
