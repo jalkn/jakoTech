@@ -860,9 +860,82 @@
         else startP2Audio();
       });
     }
+    // --- Unified Inspector Modal Audio Sync (Project 01 <-> Project 02) ---
+    let activeModalProject = "helio"; // "helio" | "pipeline"
+
+    function detectProjectFromSrc(src) {
+      if (src && src.includes("pipeline-to-motion")) return "pipeline";
+      return "helio";
+    }
+
+    function syncModalAudioButton() {
+      const mBtn = document.getElementById("modal-audio-toggle");
+      if (!mBtn) return;
+      if (activeModalProject === "pipeline") {
+        mBtn.classList.toggle("active", p2AudioOn);
+        mBtn.textContent = p2AudioOn
+          ? (p2AudioBtn ? p2AudioBtn.textContent : "PULSE: ON")
+          : "PULSE: OFF";
+      } else {
+        mBtn.classList.toggle("active", audioOn);
+        mBtn.textContent = audioOn
+          ? (audioBtn ? audioBtn.textContent : "AUDIO: ON")
+          : "AUDIO: OFF";
+      }
+    }
+
+    // Hook into modal image changes so opening or switching SVGs updates the target engine
+    const modalImgEl = document.getElementById("modal-img");
+    if (modalImgEl) {
+      const srcObserver = new MutationObserver(() => {
+        activeModalProject = detectProjectFromSrc(modalImgEl.getAttribute("src") || "");
+        syncModalAudioButton();
+      });
+      srcObserver.observe(modalImgEl, { attributes: true, attributeFilter: ["src"] });
+    }
+
+    // Replace modal audio button click handler so it routes to the active project engine
+    const oldModalAudioBtn = document.getElementById("modal-audio-toggle");
+    if (oldModalAudioBtn) {
+      const newModalAudioBtn = oldModalAudioBtn.cloneNode(true);
+      oldModalAudioBtn.parentNode.replaceChild(newModalAudioBtn, oldModalAudioBtn);
+
+      newModalAudioBtn.addEventListener("click", () => {
+        if (activeModalProject === "pipeline") {
+          if (typeof audioOn !== "undefined" && audioOn && typeof stopAudio === "function") {
+            stopAudio();
+          }
+          if (p2AudioOn) stopP2Audio();
+          else startP2Audio();
+        } else {
+          if (p2AudioOn) stopP2Audio();
+          if (typeof audioOn !== "undefined" && audioOn) {
+            if (typeof stopAudio === "function") stopAudio();
+          } else {
+            if (typeof startAudio === "function") startAudio();
+          }
+        }
+        syncModalAudioButton();
+      });
+    }
+
+    // Keep modal button label in sync while Project 02 cycles through stages
+    const origRunP2Cycle = runP2Cycle;
+    runP2Cycle = function () {
+      if (!p2AudioOn) return;
+      P2_STAGES.forEach((s) => {
+        setTimeout(() => {
+          if (!p2AudioOn) return;
+          playDataBlip(s.freq);
+          if (p2AudioBtn) p2AudioBtn.textContent = `PULSE: ${s.stage}`;
+          if (activeModalProject === "pipeline") syncModalAudioButton();
+        }, s.delayMs);
+      });
+    };
   </script>
 </body>
 </html>
+
 
 
 
