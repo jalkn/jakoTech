@@ -730,6 +730,13 @@ main {
           window.audioCtx.suspend();
         }
 
+        // Reset volume slider to its default value and sync any input listener
+        const volSlider = document.querySelector('#inspector input[type="range"]');
+        if (volSlider) {
+          volSlider.value = volSlider.defaultValue || volSlider.getAttribute("value") || "0.5";
+          volSlider.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+
         // Auto-close inspector modal (and INFO overlay) when switching projects
         const inspector = document.getElementById("inspector");
         if (inspector && (inspector.classList.contains("open") || inspector.getAttribute("aria-hidden") === "false")) {
