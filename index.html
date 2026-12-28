@@ -719,6 +719,21 @@ main {
         projects.forEach((p, i) => p.classList.toggle("active-project", i === index));
         buttons.forEach((b, i) => b.classList.toggle("active", i === index));
         if (main) main.scrollTop = 0;
+
+        // Auto-close inspector modal (and INFO overlay) when switching projects
+        const inspector = document.getElementById("inspector");
+        if (inspector && (inspector.classList.contains("open") || inspector.getAttribute("aria-hidden") === "false")) {
+          const closeBtn = inspector.querySelector("[data-close], #close-inspector, .btn-close, button");
+          if (closeBtn && /close|esc/i.test(closeBtn.textContent)) {
+            closeBtn.click();
+          } else {
+            inspector.classList.remove("open", "active");
+            inspector.setAttribute("aria-hidden", "true");
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+          }
+        }
+        const infoOverlay = document.getElementById("info-overlay");
+        if (infoOverlay) infoOverlay.classList.remove("open");
       }
 
       buttons.forEach((btn) => {
