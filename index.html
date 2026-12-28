@@ -513,6 +513,53 @@ footer.jako-footer {
   justify-content: flex-end;
 }
 
+
+/* === PROJECT DOCK (SCROLLABLE MENU ABOVE FOOTER) === */
+.project {
+  display: none;
+}
+
+.project.active-project {
+  display: flex;
+}
+
+.project-dock {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.5rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.dock-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dock-btn:hover {
+  color: var(--text);
+  border-color: var(--cyan);
+}
+
+.dock-btn.active {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: rgba(0, 210, 254, 0.08);
+}
+
 </style>
 </head>
 <body>
@@ -623,7 +670,10 @@ footer.jako-footer {
         </div>
       </section>
     </main>
-
+    <nav class="project-dock" aria-label="Projects">
+      <button type="button" class="dock-btn active" data-project-target="0">01 // HELIO</button>
+      <button type="button" class="dock-btn" data-project-target="1">02 // PIPELINE</button>
+    </nav>
     <footer class="jako-footer">
       <span class="jako-footer-text">JAKO.RESEARCH 2008-NOW</span>
     </footer>
@@ -675,6 +725,27 @@ footer.jako-footer {
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") overlay.classList.remove("open");
       });
+    })();
+  </script>
+  <script>
+    (() => {
+      const projects = Array.from(document.querySelectorAll(".project"));
+      const buttons = Array.from(document.querySelectorAll(".dock-btn"));
+      const main = document.querySelector("main");
+
+      function showProject(index) {
+        projects.forEach((p, i) => p.classList.toggle("active-project", i === index));
+        buttons.forEach((b, i) => b.classList.toggle("active", i === index));
+        if (main) main.scrollTop = 0;
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          showProject(Number(btn.getAttribute("data-project-target")));
+        });
+      });
+
+      if (projects.length) showProject(0);
     })();
   </script>
 </body>
