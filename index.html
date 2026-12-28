@@ -566,6 +566,19 @@ footer.jako-footer {
   grid-template-columns: 1fr;
 }
 
+
+/* === INSPECTOR MODAL SCOPED INSIDE <main> (KEEPS HEADER, DOCK & FOOTER VISIBLE) === */
+main {
+  position: relative;
+}
+
+.modal {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  background: var(--bg);
+}
+
 </style>
 </head>
 <body>
@@ -637,17 +650,7 @@ footer.jako-footer {
           </figure>
         </div>
       </section>
-    </main>
-    <nav class="project-dock" aria-label="Projects">
-      <button type="button" class="dock-btn active" data-project-target="0">01 // HELIO</button>
-      <button type="button" class="dock-btn" data-project-target="1">02 // PIPELINE</button>
-    </nav>
-    <footer class="jako-footer">
-      <span class="jako-footer-text">JAKO.RESEARCH 2008-NOW</span>
-    </footer>
-  </div>
-
-  <div class="modal" id="inspector" role="dialog" aria-modal="true" aria-label="SVG Inspector">
+      <div class="modal" id="inspector" role="dialog" aria-modal="true" aria-label="SVG Inspector">
     <div class="modal-bar">
       <div class="modal-title" id="inspector-title">INSPECTOR</div>
       <div class="modal-controls">
@@ -676,6 +679,17 @@ footer.jako-footer {
       </div>
     </div>
   </div>
+    </main>
+    <nav class="project-dock" aria-label="Projects">
+      <button type="button" class="dock-btn active" data-project-target="0">01 // HELIO</button>
+      <button type="button" class="dock-btn" data-project-target="1">02 // PIPELINE</button>
+    </nav>
+    <footer class="jako-footer">
+      <span class="jako-footer-text">JAKO.RESEARCH 2008-NOW</span>
+    </footer>
+  </div>
+
+  
   <script>
     (() => {
       const overlay = document.getElementById("info-overlay");
