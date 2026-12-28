@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAKO — Generative Systems &amp; Motion Lab</title>
+  <style>
+    :root {
+      --bg: #05070A;
+      --surface: #0B0F17;
+      --border: #1E293B;
+      --cyan: #00D2FE;
+      --blue: #3B82F6;
+      --text: #F8FAFC;
+      --muted: #64748B;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: var(--cyan);
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-top: 0.35rem;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--blue);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0.35rem 0.7rem;
+    }
+
+    .project {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .project-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .project-title {
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      color: var(--text);
+    }
+
+    .project-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    figure {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    figcaption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.65rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    figcaption a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    figcaption a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand">JAKO // GENERATIVE SYSTEMS</div>
+        <div class="subtitle">Python · JSON · Native SVG · Procedural Geometry · Motion</div>
+      </div>
+      <div class="tag">SUN · BODY · HEART</div>
+    </header>
+
+    <main>
+      <section class="project" id="helio-convergence">
+        <div class="project-head">
+          <h2 class="project-title">01 — HELIO-BIOKINETIC CONVERGENCE</h2>
+          <span class="project-meta">GRID 16×10 · 160 NODES · 5 TELEMETRY PHASES</span>
+        </div>
+
+        <div class="grid">
+          <figure>
+            <img src="projects/helio-convergence/animation.svg" alt="Helio-Biokinetic Convergence animated SVG loop" />
+            <figcaption>
+              <span>MOTION LOOP (10s SMIL)</span>
+              <a href="projects/helio-convergence/animation.svg" target="_blank" rel="noopener">OPEN SVG ↗</a>
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="projects/helio-convergence/diagram.svg" alt="Helio-Biokinetic Convergence static SVG blueprint" />
+            <figcaption>
+              <span>STATIC BLUEPRINT</span>
+              <a href="projects/helio-convergence/diagram.svg" target="_blank" rel="noopener">OPEN SVG ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>JAKO.TECH-LAB</span>
+      <span><a href="https://github.com/jalkn/jakoTech" target="_blank" rel="noopener" style="color: var(--muted); text-decoration: none;">github.com/jalkn/jakoTech</a></span>
+    </footer>
+  </div>
+</body>
+</html>
