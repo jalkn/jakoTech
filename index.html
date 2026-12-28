@@ -461,7 +461,10 @@
       <section class="project" id="pipeline-to-motion">
         <div class="project-head">
           <h2 class="project-title">02 — PIPELINE-TO-MOTION</h2>
-          <span class="project-meta">8 NODES · 9 EDGES · 344 ms TOTAL</span>
+          <div class="actions">
+            <span class="project-meta">8 NODES · 9 EDGES · 344 ms TOTAL</span>
+            <button type="button" id="p2-audio-toggle">PULSE: OFF</button>
+          </div>
         </div>
 
         <p class="project-concept"><strong>CONCEPT —</strong> Transforms a structured JSON execution graph into a live data-flow diagram with SMIL packet streams along cubic Bezier splines.</p>
@@ -765,9 +768,102 @@
         masterGain.gain.setTargetAtTime(currentVolume, audioCtx.currentTime, 0.04);
       }
     });
+    // --- Project 02: Pipeline-to-Motion Data-Pulse Engine ---
+    const p2AudioBtn = document.getElementById("p2-audio-toggle");
+    const P2_STAGES = [
+      { stage: "INGEST",    freq: 440, delayMs: 0 },
+      { stage: "TRANSFORM", freq: 523.25, delayMs: 450 },
+      { stage: "VALIDATE",  freq: 659.25, delayMs: 900 },
+      { stage: "RENDER",    freq: 783.99, delayMs: 1350 },
+      { stage: "PUBLISH",   freq: 987.77, delayMs: 1850 }
+    ];
+    const P2_CYCLE_MS = 2600;
+    let p2AudioOn = false;
+    let p2TimerId = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = currentVolume;
+
+        filterNode = audioCtx.createBiquadFilter();
+        filterNode.type = "lowpass";
+        filterNode.frequency.value = 320;
+        filterNode.Q.value = 3.5;
+
+        droneOsc = audioCtx.createOscillator();
+        droneOsc.type = "triangle";
+        droneOsc.frequency.value = 110;
+
+        droneOsc.connect(filterNode);
+        filterNode.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+        droneOsc.start();
+        // Mute drone initially if only P2 pulse is running
+        if (!audioOn) filterNode.frequency.value = 0;
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playDataBlip(freq) {
+      if (!audioCtx || !p2AudioOn) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + 0.045);
+
+      const peak = Math.max(0.02, currentVolume * 0.45);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
+    function runP2Cycle() {
+      if (!p2AudioOn) return;
+      P2_STAGES.forEach((s) => {
+        setTimeout(() => {
+          if (!p2AudioOn) return;
+          playDataBlip(s.freq);
+          p2AudioBtn.textContent = `PULSE: ${s.stage}`;
+        }, s.delayMs);
+      });
+    }
+
+    function startP2Audio() {
+      ensureAudioContext();
+      p2AudioOn = true;
+      p2AudioBtn.classList.add("active");
+      runP2Cycle();
+      p2TimerId = setInterval(runP2Cycle, P2_CYCLE_MS);
+    }
+
+    function stopP2Audio() {
+      p2AudioOn = false;
+      if (p2TimerId) clearInterval(p2TimerId);
+      p2AudioBtn.classList.remove("active");
+      p2AudioBtn.textContent = "PULSE: OFF";
+    }
+
+    if (p2AudioBtn) {
+      p2AudioBtn.addEventListener("click", () => {
+        if (p2AudioOn) stopP2Audio();
+        else startP2Audio();
+      });
+    }
   </script>
 </body>
 </html>
+
 
 
 
