@@ -457,6 +457,68 @@
           </figure>
         </div>
       </section>
+
+      <section class="project" id="pipeline-to-motion">
+        <div class="project-head">
+          <h2 class="project-title">02 — PIPELINE-TO-MOTION</h2>
+          <span class="project-meta">8 NODES · 9 EDGES · 344 ms TOTAL</span>
+        </div>
+
+        <p class="project-concept"><strong>CONCEPT —</strong> Transforms a structured JSON execution graph into a live data-flow diagram with SMIL packet streams along cubic Bezier splines.</p>
+
+        <div class="project-ipo">
+          <div class="ipo-step">
+            <span class="ipo-label">01 // INPUT</span>
+            <span class="ipo-value">project.json (5 stages, 8 nodes)</span>
+          </div>
+          <div class="ipo-step">
+            <span class="ipo-label">02 // PROCESS</span>
+            <span class="ipo-value">generate.py &amp; animation.py (Bezier)</span>
+          </div>
+          <div class="ipo-step">
+            <span class="ipo-label">03 // OUTPUT</span>
+            <span class="ipo-value">diagram.svg &amp; animation.svg (SMIL)</span>
+          </div>
+        </div>
+
+        <div class="grid">
+          <figure>
+            <img
+              src="projects/pipeline-to-motion/animation.svg"
+              alt="Pipeline-to-Motion animated SVG packet flow"
+              data-inspect
+              data-title="02 — PIPELINE-TO-MOTION // MOTION LOOP"
+              data-alt-src="projects/pipeline-to-motion/diagram.svg"
+              data-alt-label="VIEW BLUEPRINT"
+            />
+            <figcaption>
+              <span>MOTION LOOP (SMIL PACKETS)</span>
+              <span class="actions">
+                <button type="button" data-trigger="projects/pipeline-to-motion/animation.svg" data-title="02 — PIPELINE-TO-MOTION // MOTION LOOP" data-alt-src="projects/pipeline-to-motion/diagram.svg" data-alt-label="VIEW BLUEPRINT">INSPECT</button>
+                <a class="btn-link" href="projects/pipeline-to-motion/animation.svg" target="_blank" rel="noopener">RAW ↗</a>
+              </span>
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img
+              src="projects/pipeline-to-motion/diagram.svg"
+              alt="Pipeline-to-Motion static SVG blueprint"
+              data-inspect
+              data-title="02 — PIPELINE-TO-MOTION // STATIC BLUEPRINT"
+              data-alt-src="projects/pipeline-to-motion/animation.svg"
+              data-alt-label="VIEW MOTION"
+            />
+            <figcaption>
+              <span>STATIC BLUEPRINT</span>
+              <span class="actions">
+                <button type="button" data-trigger="projects/pipeline-to-motion/diagram.svg" data-title="02 — PIPELINE-TO-MOTION // STATIC BLUEPRINT" data-alt-src="projects/pipeline-to-motion/animation.svg" data-alt-label="VIEW MOTION">INSPECT</button>
+                <a class="btn-link" href="projects/pipeline-to-motion/diagram.svg" target="_blank" rel="noopener">RAW ↗</a>
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
     </main>
 
     <footer>
@@ -706,6 +768,7 @@
   </script>
 </body>
 </html>
+
 
 
 
