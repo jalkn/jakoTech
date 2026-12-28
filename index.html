@@ -187,6 +187,44 @@
       letter-spacing: 0.08em;
     }
 
+    .volume-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    input[type="range"].vol-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 68px;
+      height: 2px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 9px;
+      height: 9px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+      cursor: pointer;
+    }
+
+    input[type="range"].vol-slider::-moz-range-thumb {
+      width: 9px;
+      height: 9px;
+      background: var(--cyan);
+      border: 1px solid var(--bg);
+      border-radius: 0;
+      cursor: pointer;
+    }
+
     /* Inspector Modal */
     .modal {
       position: fixed;
@@ -435,6 +473,8 @@
         <span class="zoom-readout" id="zoom-readout">100%</span>
         <button type="button" id="zoom-in">+</button>
         <button type="button" id="zoom-reset">RESET</button>
+        <button type="button" id="modal-audio-toggle">AUDIO: OFF</button>
+        <label class="volume-control" title="Volume">VOL <input type="range" id="volume-slider" class="vol-slider" min="0" max="1" step="0.01" value="0.25" /></label>
         <button type="button" id="toggle-mode">SWITCH</button>
         <a class="btn-link" id="open-raw" href="#" target="_blank" rel="noopener">RAW ↗</a>
         <button type="button" id="close-modal">CLOSE [ESC]</button>
@@ -539,6 +579,16 @@
     ];
     const CYCLE_MS = 10000;
     const audioBtn = document.getElementById("audio-toggle");
+    const modalAudioBtn = document.getElementById("modal-audio-toggle");
+    const volSlider = document.getElementById("volume-slider");
+    let currentVolume = parseFloat(volSlider.value);
+
+    function setAudioLabels(text, isActive) {
+      audioBtn.textContent = text;
+      modalAudioBtn.textContent = text;
+      audioBtn.classList.toggle("active", isActive);
+      modalAudioBtn.classList.toggle("active", isActive);
+    }
 
     let audioCtx = null;
     let masterGain = null;
@@ -623,9 +673,9 @@
         droneOsc.start();
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
-      masterGain.gain.setTargetAtTime(0.25, audioCtx.currentTime, 0.08);
+      masterGain.gain.setTargetAtTime(currentVolume, audioCtx.currentTime, 0.08);
       audioOn = true;
-      audioBtn.classList.add("active");
+      setAudioLabels("AUDIO: ON", true);
       startTime = performance.now();
       nextBeatTime = startTime;
       rafId = requestAnimationFrame(updateAudioLoop);
@@ -637,17 +687,26 @@
       if (masterGain && audioCtx) {
         masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
       }
-      audioBtn.classList.remove("active");
-      audioBtn.textContent = "AUDIO: OFF";
+      setAudioLabels("AUDIO: OFF", false);
     }
 
-    audioBtn.addEventListener("click", () => {
+    function toggleAudio() {
       if (audioOn) stopAudio();
       else startAudio();
+    }
+
+    audioBtn.addEventListener("click", toggleAudio);
+    modalAudioBtn.addEventListener("click", toggleAudio);
+    volSlider.addEventListener("input", () => {
+      currentVolume = parseFloat(volSlider.value);
+      if (audioOn && masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(currentVolume, audioCtx.currentTime, 0.04);
+      }
     });
   </script>
 </body>
 </html>
+
 
 
 
