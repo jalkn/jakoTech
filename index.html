@@ -175,6 +175,18 @@
       background: rgba(0, 210, 254, 0.08);
     }
 
+    button.active {
+      border-color: var(--cyan);
+      color: var(--bg);
+      background: var(--cyan);
+    }
+
+    .audio-status {
+      font-size: 0.68rem;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+    }
+
     /* Inspector Modal */
     .modal {
       position: fixed;
@@ -346,7 +358,10 @@
       <section class="project" id="helio-convergence">
         <div class="project-head">
           <h2 class="project-title">01 — HELIO-BIOKINETIC CONVERGENCE</h2>
-          <span class="project-meta">GRID 20×12 · 240 NODES · 8 TELEMETRY PHASES</span>
+          <div class="actions">
+            <span class="project-meta">GRID 20×12 · 240 NODES · 8 PHASES</span>
+            <button type="button" id="audio-toggle">AUDIO: OFF</button>
+          </div>
         </div>
 
         <p class="project-concept"><strong>CONCEPT —</strong> Connects solar position, heart rate, and kinetic load under the SUN · BODY · HEART framework.</p>
@@ -511,9 +526,129 @@
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && modal.classList.contains("open")) closeInspector();
     });
+    // --- Synchronized Web Audio Engine (Zero Dependencies) ---
+    const TELEMETRY = [
+      { phase: "DAWN",      el: 8.0,  bpm: 58,  load: 0.18 },
+      { phase: "WARMUP",    el: 22.0, bpm: 82,  load: 0.36 },
+      { phase: "ASCENT",    el: 44.5, bpm: 118, load: 0.65 },
+      { phase: "PEAK",      el: 68.0, bpm: 158, load: 0.94 },
+      { phase: "ZENITH",    el: 78.5, bpm: 164, load: 0.98 },
+      { phase: "ENDURANCE", el: 58.0, bpm: 134, load: 0.76 },
+      { phase: "DRIFT",     el: 32.0, bpm: 96,  load: 0.44 },
+      { phase: "DUSK",      el: 10.0, bpm: 62,  load: 0.20 }
+    ];
+    const CYCLE_MS = 10000;
+    const audioBtn = document.getElementById("audio-toggle");
+
+    let audioCtx = null;
+    let masterGain = null;
+    let droneOsc = null;
+    let filterNode = null;
+    let audioOn = false;
+    let rafId = null;
+    let startTime = 0;
+    let nextBeatTime = 0;
+
+    function triggerHeartbeat(bpm, load) {
+      if (!audioCtx || !audioOn) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(68 + load * 26, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.14);
+
+      const peak = 0.08 + load * 0.14;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    function updateAudioLoop(ts) {
+      if (!audioOn) return;
+      const elapsed = (ts - startTime) % CYCLE_MS;
+      const progress = elapsed / CYCLE_MS;
+      const scaled = progress * TELEMETRY.length;
+      const idx = Math.floor(scaled) % TELEMETRY.length;
+      const nextIdx = (idx + 1) % TELEMETRY.length;
+      const frac = scaled - Math.floor(scaled);
+
+      const cur = TELEMETRY[idx];
+      const nxt = TELEMETRY[nextIdx];
+      const el = cur.el + (nxt.el - cur.el) * frac;
+      const bpm = cur.bpm + (nxt.bpm - cur.bpm) * frac;
+      const load = cur.load + (nxt.load - cur.load) * frac;
+
+      // Solar elevation -> drone frequency (110 Hz to 240 Hz)
+      const now = audioCtx.currentTime;
+      const freq = 110 + (el / 80) * 130;
+      droneOsc.frequency.setTargetAtTime(freq, now, 0.08);
+      filterNode.frequency.setTargetAtTime(220 + load * 900, now, 0.08);
+
+      // BPM -> rhythmic pulse
+      const beatIntervalMs = 60000 / bpm;
+      if (ts >= nextBeatTime) {
+        triggerHeartbeat(bpm, load);
+        nextBeatTime = ts + beatIntervalMs;
+      }
+
+      audioBtn.textContent = AUDIO: ;
+      rafId = requestAnimationFrame(updateAudioLoop);
+    }
+
+    function startAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.25;
+
+        filterNode = audioCtx.createBiquadFilter();
+        filterNode.type = "lowpass";
+        filterNode.frequency.value = 320;
+        filterNode.Q.value = 3.5;
+
+        droneOsc = audioCtx.createOscillator();
+        droneOsc.type = "triangle";
+        droneOsc.frequency.value = 110;
+
+        droneOsc.connect(filterNode);
+        filterNode.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+        droneOsc.start();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      masterGain.gain.setTargetAtTime(0.25, audioCtx.currentTime, 0.08);
+      audioOn = true;
+      audioBtn.classList.add("active");
+      startTime = performance.now();
+      nextBeatTime = startTime;
+      rafId = requestAnimationFrame(updateAudioLoop);
+    }
+
+    function stopAudio() {
+      audioOn = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+      }
+      audioBtn.classList.remove("active");
+      audioBtn.textContent = "AUDIO: OFF";
+    }
+
+    audioBtn.addEventListener("click", () => {
+      if (audioOn) stopAudio();
+      else startAudio();
+    });
   </script>
 </body>
 </html>
+
 
 
 
