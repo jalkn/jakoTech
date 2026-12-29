@@ -990,6 +990,13 @@ figcaption {
           </figure>
         </div>
       </section>
+      <section class="project" data-project="puls-sequencer">
+        <div class="grid">
+          <figure>
+            <img src="projects/puls-sequencer/animation.svg" alt="P.U.L.S. Kinetic Sequencer — Experimental Alphanumeric Dial" />
+          </figure>
+        </div>
+      </section>
     </main>
     <div class="meta-stack" aria-label="Project title and specs">
       <div class="meta-bar meta-top" id="meta-top">
@@ -1007,6 +1014,7 @@ figcaption {
     <nav class="project-dock" aria-label="Projects">
       <button type="button" class="dock-btn active" data-project-target="0">01 // HELIO</button>
       <button type="button" class="dock-btn" data-project-target="1">02 // PIPELINE</button>
+      <button type="button" class="dock-btn" data-index="2">03 // P.U.L.S.</button>
     </nav>
     <footer class="jako-footer">
       <span class="jako-footer-text">JAKO.RESEARCH 2008-NOW</span>
@@ -1196,18 +1204,18 @@ figcaption {
       });
 
       // Reset zoom, volume, and stop audio whenever switching projects in the dock
-      document.querySelectorAll(".dock-btn").forEach((btn) => {
+      document.querySelectorAll(".dock-btn").forEach((btn, i) => {
         btn.addEventListener("click", () => {
-          stopAudio();
-          document.querySelectorAll("figure").forEach((fig) => {
-            fig.dataset.zoom = "1";
-            const img = fig.querySelector("img");
-            const readout = fig.querySelector(".zoom-readout");
-            const slider = fig.querySelector(".vol-slider-inline");
-            if (img) img.style.transform = "scale(1)";
-            if (readout) readout.textContent = "100%";
-            if (slider) slider.value = "0.25";
+          document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".project").forEach((p, pi) => {
+            p.classList.toggle("active-project", pi === i);
           });
+          hardStopAudio();
+          if (volSlider) volSlider.value = "0.25";
+          setTimeout(syncMeta, 0);
+        });
+      });
         });
       });
     })();
@@ -1243,6 +1251,16 @@ figcaption {
             title: "PIPELINE-TO-MOTION BLUEPRINT",
             specs: "8 NODES · 9 EDGES · 344 ms TOTAL"
           }
+        },
+        2: {
+          anim: {
+            title: "P.U.L.S. EXPERIMENTAL DIAL",
+            specs: "4 STATES · 36 TICKS · SMIL NATIVE"
+          },
+          diagram: {
+            title: "P.U.L.S. DIAL BLUEPRINT",
+            specs: "4 RINGS · 360° RADIAL · STATIC"
+          }
         }
       };
 
@@ -1252,6 +1270,11 @@ figcaption {
         1: [
           { type: "triangle", freq: 165, vol: 0.7 },
           { type: "sine", freq: 220, vol: 0.35 }
+        ],
+        2: [
+          { type: "sine", freq: 130.81, vol: 0.5 },
+          { type: "triangle", freq: 196.00, vol: 0.35 },
+          { type: "sine", freq: 261.63, vol: 0.25 }
         ]
       };
 
