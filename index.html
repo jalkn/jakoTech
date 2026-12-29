@@ -990,7 +990,7 @@ figcaption {
           </figure>
         </div>
       </section>
-      <section class="project" data-project="puls-sequencer">
+      <section class="project" id="puls-sequencer">
         <div class="grid">
           <figure>
             <img src="projects/puls-sequencer/animation.svg" alt="P.U.L.S. Kinetic Sequencer — Experimental Alphanumeric Dial" />
@@ -1014,7 +1014,7 @@ figcaption {
     <nav class="project-dock" aria-label="Projects">
       <button type="button" class="dock-btn active" data-project-target="0">HELIO</button>
       <button type="button" class="dock-btn" data-project-target="1">PIPELINE</button>
-      <button type="button" class="dock-btn" data-index="2">P.U.L.S.</button>
+      <button type="button" class="dock-btn" data-project-target="2">P.U.L.S.</button>
     </nav>
     <footer class="jako-footer">
       <span class="jako-footer-text">JAKO.RESEARCH 2008-NOW</span>
@@ -1204,14 +1204,7 @@ figcaption {
       });
 
       // Reset zoom, volume, and stop audio whenever switching projects in the dock
-      document.querySelectorAll(".dock-btn").forEach((btn, i) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          document.querySelectorAll(".project").forEach((p, pi) => {
-            p.classList.toggle("active-project", pi === i);
-          });
-          hardStopAudio();
+hardStopAudio();
           if (volSlider) volSlider.value = "0.25";
           setTimeout(syncMeta, 0);
         });
@@ -1438,29 +1431,39 @@ figcaption {
   </script>
   <script>
     (() => {
+      const META = {
+        0: {
+          dir: "projects/helio-convergence",
+          anim: { title: "HELIO-BIOKINETIC MOTION LOOP", specs: "CYCLE 10S · NODES 240 · SMIL NATIVE" },
+          diagram: { title: "HELIO-BIOKINETIC CONVERGENCE", specs: "GRID 20×12 · NODES 240 · PHASES 8" }
+        },
+        1: {
+          dir: "projects/pipeline-to-motion",
+          anim: { title: "PIPELINE-TO-MOTION LOOP", specs: "8 NODES · 9 STREAMS · 344 ms" },
+          diagram: { title: "PIPELINE-TO-MOTION BLUEPRINT", specs: "8 NODES · 9 EDGES · 344 ms TOTAL" }
+        },
+        2: {
+          dir: "projects/puls-sequencer",
+          anim: { title: "P.U.L.S. EXPERIMENTAL DIAL", specs: "4 STATES · 36 TICKS · SMIL NATIVE" },
+          diagram: { title: "P.U.L.S. DIAL BLUEPRINT", specs: "4 RINGS · 360° RADIAL · STATIC" }
+        }
+      };
+
       const dock = document.querySelector(".project-dock");
-      if (!dock) return;
+      const btns = Array.from(document.querySelectorAll(".dock-btn"));
+      const projects = Array.from(document.querySelectorAll(".project"));
+      const modeBtn = document.querySelector(".bar-diagram-btn");
+      const audioBtn = document.querySelector(".bar-audio-toggle");
+      const volSlider = document.getElementById("bar-vol");
+      const titleEl = document.getElementById("meta-top-title");
+      const specsEl = document.getElementById("meta-bottom-specs");
 
-      dock.addEventListener("click", (e) => {
-        const btn = e.target.closest(".dock-btn");
-        if (!btn) return;
+      let currentIdx = 0;
+      let isDiagram = false;
 
-        const btns = Array.from(dock.querySelectorAll(".dock-btn"));
-        const idx = btns.indexOf(btn);
-        if (idx < 0) return;
-
-        // Clear all active states first so two buttons can never stay blue
-        btns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-
-        const projects = Array.from(document.querySelectorAll(".project"));
-        projects.forEach((p, i) => {
-          p.classList.toggle("active-project", i === idx);
-        });
-
-        // Hard-stop any running audio
+      const hardStopAudio = () => {
         if (window.__jakoAudio) {
-          while (window.__jakoAudio.oscs.length) {
+          while (window.__jakoAudio.oscs && window.__jakoAudio.oscs.length) {
             const o = window.__jakoAudio.oscs.pop();
             try { o.stop(); o.disconnect(); } catch (_) {}
           }
@@ -1471,15 +1474,87 @@ figcaption {
             try { window.__jakoAudio.ctx.suspend(); } catch (_) {}
           }
         }
-        const audioBtn = document.querySelector(".bar-audio-toggle");
         if (audioBtn) {
           audioBtn.dataset.audio = "off";
           audioBtn.textContent = "AUDIO: OFF";
           audioBtn.classList.remove("active");
         }
-        const volSlider = document.getElementById("bar-vol");
         if (volSlider) volSlider.value = "0.25";
-      }, true);
+      };
+
+      const render = () => {
+        const info = META[currentIdx];
+        if (!info) return;
+
+        // 1. Update dock buttons & project visibility + SVG source
+        btns.forEach((b, i) => b.classList.toggle("active", i === currentIdx));
+        projects.forEach((p, i) => {
+          const active = i === currentIdx;
+          p.classList.toggle("active-project", active);
+          p.style.display = active ? "block" : "none";
+          if (active) {
+            const img = p.querySelector("img");
+            if (img) img.src = `${info.dir}/${isDiagram ? "diagram.svg" : "animation.svg"}`;
+          }
+        });
+
+        // 2. Sync DIAGRAM / MOTION button
+        if (modeBtn) {
+          modeBtn.dataset.mode = isDiagram ? "diagram" : "anim";
+          modeBtn.textContent = isDiagram ? "MOTION" : "DIAGRAM";
+          modeBtn.classList.toggle("active", isDiagram);
+        }
+
+        // 3. Hard-stop and lock audio when in DIAGRAM mode
+        if (audioBtn) {
+          audioBtn.disabled = isDiagram;
+          audioBtn.style.opacity = isDiagram ? "0.4" : "1";
+          audioBtn.style.pointerEvents = isDiagram ? "none" : "auto";
+        }
+        if (volSlider) {
+          volSlider.disabled = isDiagram;
+        }
+        if (isDiagram) hardStopAudio();
+
+        // 4. Sync exact title & specs plaque elements
+        const state = isDiagram ? info.diagram : info.anim;
+        if (titleEl) titleEl.textContent = state.title;
+        if (specsEl) specsEl.textContent = state.specs;
+      };
+
+      if (dock) {
+        dock.addEventListener("click", (e) => {
+          const btn = e.target.closest(".dock-btn");
+          if (!btn) return;
+          e.stopImmediatePropagation();
+          const idx = Number(btn.dataset.projectTarget ?? btns.indexOf(btn));
+          if (!Number.isNaN(idx)) {
+            hardStopAudio();
+            currentIdx = idx;
+            isDiagram = false;
+            render();
+          }
+        }, true);
+      }
+
+      if (modeBtn) {
+        modeBtn.addEventListener("click", (e) => {
+          e.stopImmediatePropagation();
+          isDiagram = !isDiagram;
+          render();
+        }, true);
+      }
+
+      if (audioBtn) {
+        audioBtn.addEventListener("click", (e) => {
+          if (isDiagram) {
+            e.stopImmediatePropagation();
+            hardStopAudio();
+          }
+        }, true);
+      }
+
+      render();
     })();
   </script>
 </body>
