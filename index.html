@@ -876,6 +876,33 @@ figcaption {
   color: var(--muted);
 }
 
+
+/* === TITLE ABOVE, SPECS BELOW, DOCK RIGHT-ALIGNED === */
+.meta-bar.meta-top {
+  justify-content: flex-start !important;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  padding: 0.45rem 1.5rem;
+}
+.meta-top #meta-top-title {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.meta-bar.meta-bottom {
+  justify-content: flex-end !important;
+  text-align: right;
+  border-top: 1px solid var(--border);
+  padding: 0.45rem 1.5rem;
+}
+.meta-bottom #meta-bottom-specs {
+  color: var(--muted);
+}
+
+.project-dock {
+  justify-content: flex-end !important;
+}
+
 </style>
 </head>
 <body>
@@ -894,6 +921,9 @@ figcaption {
         </svg>
       </a>
     </header>
+    <div class="meta-bar meta-top" id="meta-top" aria-label="Project title">
+      <span class="meta-left" id="meta-top-title">HELIO-BIOKINETIC MOTION LOOP</span>
+    </div>
 
     <main>
       <section class="project" id="helio-convergence">
@@ -932,8 +962,7 @@ figcaption {
         </div>
       </section>
     </main>
-        <div class="meta-bar meta-bottom" id="meta-bottom" aria-label="Project title and specs">
-      <span class="meta-left" id="meta-bottom-title">HELIO-BIOKINETIC MOTION LOOP</span>
+        <div class="meta-bar meta-bottom" id="meta-bottom" aria-label="Project specs">
       <span class="meta-right" id="meta-bottom-specs">CYCLE 10s · NODES 240 · SMIL NATIVE</span>
     </div>
     <div class="control-bar" aria-label="Project controls">
@@ -1151,127 +1180,16 @@ figcaption {
   </script>
   <script>
     (() => {
+      // Global registry so no orphaned oscillator can ever keep playing
+      window.__jakoAudio = window.__jakoAudio || { ctx: null, gain: null, oscs: [] };
+      const A = window.__jakoAudio;
+
       const audioBtn = document.querySelector(".bar-audio-toggle");
       const volSlider = document.getElementById("bar-vol");
-      const infoBtn = document.querySelector(".bar-info-btn");
       const diagramBtn = document.querySelector(".bar-diagram-btn");
+      const titleEl = document.getElementById("meta-top-title");
+      const specsEl = document.getElementById("meta-bottom-specs");
 
-      let audioCtx = null;
-      let gainNode = null;
-      let osc = null;
-
-      function getActiveProject() {
-        return document.querySelector(".project.active-project");
-      }
-
-      function stopAudio() {
-        if (osc) {
-          try { osc.stop(); osc.disconnect(); } catch (_) {}
-          osc = null;
-        }
-        if (audioBtn) {
-          audioBtn.dataset.audio = "off";
-          audioBtn.textContent = "AUDIO: OFF";
-          audioBtn.classList.remove("active");
-        }
-      }
-
-      function startAudio() {
-        stopAudio();
-        const AudioCtor = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtor) return;
-        if (!audioCtx) audioCtx = new AudioCtor();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-
-        osc = audioCtx.createOscillator();
-        gainNode = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = 110;
-        gainNode.gain.value = Number(volSlider ? volSlider.value : 0.25) * 0.15;
-
-        osc.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-        osc.start();
-
-        if (audioBtn) {
-          audioBtn.dataset.audio = "on";
-          audioBtn.textContent = "AUDIO: ON";
-          audioBtn.classList.add("active");
-        }
-      }
-
-      if (audioBtn) {
-        audioBtn.addEventListener("click", () => {
-          if (audioBtn.dataset.audio === "on") stopAudio();
-          else startAudio();
-        });
-      }
-
-      if (volSlider) {
-        volSlider.addEventListener("input", () => {
-          const val = Number(volSlider.value);
-          if (val <= 0) {
-            stopAudio();
-          } else if (audioBtn && audioBtn.dataset.audio !== "on") {
-            startAudio();
-          } else if (gainNode) {
-            gainNode.gain.value = val * 0.15;
-          }
-        });
-      }
-
-      if (infoBtn) {
-        infoBtn.addEventListener("click", () => {
-          const active = getActiveProject();
-          if (!active) return;
-          const img = active.querySelector("figure img");
-          const overlay = document.getElementById("info-overlay");
-          const textEl = document.getElementById("info-text");
-          if (overlay && textEl) {
-            textEl.textContent = (img && (img.getAttribute("alt") || img.getAttribute("data-info"))) || "JAKO Generative System";
-            overlay.classList.add("open");
-          }
-        });
-      }
-
-      if (diagramBtn) {
-        diagramBtn.addEventListener("click", () => {
-          const active = getActiveProject();
-          const img = active ? active.querySelector("figure img") : null;
-          if (!img) return;
-
-          const src = img.getAttribute("src") || "";
-          const isAnim = src.includes("animation.svg");
-          const nextSrc = isAnim
-            ? src.replace("animation.svg", "diagram.svg")
-            : src.replace("diagram.svg", "animation.svg");
-
-          img.setAttribute("src", nextSrc);
-          diagramBtn.dataset.mode = isAnim ? "diagram" : "anim";
-          diagramBtn.textContent = isAnim ? "MOTION" : "DIAGRAM";
-          diagramBtn.classList.toggle("active", isAnim);
-        });
-      }
-
-      // Reset audio, volume & diagram button state on project switch
-      document.querySelectorAll(".dock-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          stopAudio();
-          if (volSlider) volSlider.value = "0.25";
-          if (diagramBtn) {
-            const active = getActiveProject();
-            const img = active ? active.querySelector("figure img") : null;
-            const isDiagram = img && (img.getAttribute("src") || "").includes("diagram.svg");
-            diagramBtn.dataset.mode = isDiagram ? "diagram" : "anim";
-            diagramBtn.textContent = isDiagram ? "MOTION" : "DIAGRAM";
-            diagramBtn.classList.toggle("active", Boolean(isDiagram));
-          }
-        });
-      });
-    })();
-  </script>
-  <script>
-    (() => {
       const META = {
         0: {
           anim: {
@@ -1295,33 +1213,116 @@ figcaption {
         }
       };
 
-      const titleEl = document.getElementById("meta-bottom-title");
-      const specsEl = document.getElementById("meta-bottom-specs");
-
-      function getCurrentIndex() {
-        const projects = Array.from(document.querySelectorAll(".project"));
-        const idx = projects.findIndex((p) => p.classList.contains("active-project"));
-        return idx >= 0 ? idx : 0;
+      function getActiveProject() {
+        return document.querySelector(".project.active-project");
       }
 
       function syncMeta() {
-        const idx = getCurrentIndex();
-        const active = document.querySelector(".project.active-project");
+        const projects = Array.from(document.querySelectorAll(".project"));
+        const idx = Math.max(0, projects.findIndex((p) => p.classList.contains("active-project")));
+        const active = projects[idx];
         const img = active ? active.querySelector("figure img") : null;
         const isDiagram = img && (img.getAttribute("src") || "").includes("diagram.svg");
         const data = (META[idx] || META[0])[isDiagram ? "diagram" : "anim"];
         if (titleEl) titleEl.textContent = data.title;
         if (specsEl) specsEl.textContent = data.specs;
+        if (diagramBtn) {
+          diagramBtn.dataset.mode = isDiagram ? "diagram" : "anim";
+          diagramBtn.textContent = isDiagram ? "MOTION" : "DIAGRAM";
+          diagramBtn.classList.toggle("active", Boolean(isDiagram));
+        }
       }
 
-      document.querySelectorAll(".dock-btn").forEach((btn) => {
-        btn.addEventListener("click", () => setTimeout(syncMeta, 0));
-      });
+      function hardStopAudio() {
+        while (A.oscs.length) {
+          const o = A.oscs.pop();
+          try { o.stop(); o.disconnect(); } catch (_) {}
+        }
+        if (A.gain) {
+          try { A.gain.gain.value = 0; } catch (_) {}
+        }
+        if (A.ctx && A.ctx.state === "running") {
+          try { A.ctx.suspend(); } catch (_) {}
+        }
+        if (audioBtn) {
+          audioBtn.dataset.audio = "off";
+          audioBtn.textContent = "AUDIO: OFF";
+          audioBtn.classList.remove("active");
+        }
+      }
 
-      const diagramBtn = document.querySelector(".bar-diagram-btn");
+      function startAudio() {
+        hardStopAudio();
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!A.ctx) A.ctx = new AudioCtor();
+        if (A.ctx.state === "suspended") A.ctx.resume();
+
+        const vol = Number(volSlider ? volSlider.value : 0.25);
+        if (vol <= 0) {
+          hardStopAudio();
+          return;
+        }
+
+        A.gain = A.ctx.createGain();
+        A.gain.gain.value = vol * 0.15;
+        A.gain.connect(A.ctx.destination);
+
+        const osc = A.ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = 110;
+        osc.connect(A.gain);
+        osc.start();
+        A.oscs.push(osc);
+
+        if (audioBtn) {
+          audioBtn.dataset.audio = "on";
+          audioBtn.textContent = "AUDIO: ON";
+          audioBtn.classList.add("active");
+        }
+      }
+
+      if (audioBtn) {
+        audioBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (audioBtn.dataset.audio === "on") hardStopAudio();
+          else startAudio();
+        });
+      }
+
+      if (volSlider) {
+        volSlider.addEventListener("input", () => {
+          const val = Number(volSlider.value);
+          if (val <= 0) {
+            hardStopAudio();
+          } else if (audioBtn && audioBtn.dataset.audio !== "on") {
+            startAudio();
+          } else if (A.gain) {
+            A.gain.gain.value = val * 0.15;
+          }
+        });
+      }
+
       if (diagramBtn) {
-        diagramBtn.addEventListener("click", () => setTimeout(syncMeta, 0));
+        diagramBtn.addEventListener("click", () => {
+          const active = getActiveProject();
+          const img = active ? active.querySelector("figure img") : null;
+          if (!img) return;
+          const src = img.getAttribute("src") || "";
+          const isAnim = src.includes("animation.svg");
+          img.setAttribute("src", isAnim ? src.replace("animation.svg", "diagram.svg") : src.replace("diagram.svg", "animation.svg"));
+          syncMeta();
+        });
       }
+
+      // Stop audio and sync top/bottom text whenever switching projects in the dock
+      document.querySelectorAll(".dock-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          hardStopAudio();
+          if (volSlider) volSlider.value = "0.25";
+          setTimeout(syncMeta, 0);
+        });
+      });
 
       syncMeta();
     })();
