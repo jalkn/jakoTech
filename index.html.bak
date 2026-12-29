@@ -1012,6 +1012,7 @@ figcaption {
       <div class="meta-bar meta-bottom" id="meta-bottom">
         <span class="meta-right" id="meta-bottom-specs">CYCLE 10s · NODES 240 · SMIL NATIVE</span>
       </div>
+      <div class="meta-bar meta-concept" id="meta-concept" style="justify-content:flex-end; padding:3px 10px 5px; font-size:9px; line-height:1.2; letter-spacing:0.02em; text-transform:none; color:#7A9BB8; text-align:right; white-space:nowrap; border-top:1px solid #0F1F2E;">Connects solar position, heart rate, and kinetic load.</div>
     </div>
     <div class="control-bar" aria-label="Project controls">
       <button type="button" class="btn-tool bar-audio-toggle" data-audio="off">AUDIO: OFF</button>
@@ -1562,6 +1563,37 @@ hardStopAudio();
       }
 
       render();
+    })();
+  </script>
+  <script id="jako-concept-sync">
+    (() => {
+      const CONCEPTS = {
+        0: "Connects solar position, heart rate, and kinetic load.",
+        1: "Transforms a graph into a live data flow along cubic B-splines.",
+        2: "Experimental wave-drop radial mapping."
+      };
+
+      const el = document.getElementById("meta-concept");
+      const dock = document.querySelector(".project-dock");
+      if (!el || !dock) return;
+
+      const update = (idx) => {
+        if (CONCEPTS[idx]) el.textContent = CONCEPTS[idx];
+      };
+
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".dock-btn");
+        if (!btn) return;
+        const btns = Array.from(dock.querySelectorAll(".dock-btn"));
+        const idx = Number(btn.dataset.projectTarget ?? btns.indexOf(btn));
+        update(idx);
+      }, true);
+
+      const activeBtn = dock.querySelector(".dock-btn.active");
+      if (activeBtn) {
+        const btns = Array.from(dock.querySelectorAll(".dock-btn"));
+        update(Number(activeBtn.dataset.projectTarget ?? btns.indexOf(activeBtn)));
+      }
     })();
   </script>
 </body>
