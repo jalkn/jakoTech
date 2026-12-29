@@ -879,8 +879,8 @@ figcaption {
 
 /* === TITLE ABOVE, SPECS BELOW, DOCK RIGHT-ALIGNED === */
 .meta-bar.meta-top {
-  justify-content: flex-start !important;
-  text-align: left;
+  justify-content: flex-end !important;
+  text-align: right;
   border-bottom: 1px solid var(--border);
   padding: 0.45rem 1.5rem;
 }
@@ -1180,7 +1180,6 @@ figcaption {
   </script>
   <script>
     (() => {
-      // Global registry so no orphaned oscillator can ever keep playing
       window.__jakoAudio = window.__jakoAudio || { ctx: null, gain: null, oscs: [] };
       const A = window.__jakoAudio;
 
@@ -1213,23 +1212,61 @@ figcaption {
         }
       };
 
-      function getActiveProject() {
-        return document.querySelector(".project.active-project");
+      // Distinct synth signature per project
+      const AUDIO_PROFILES = {
+        0: [{ type: "sine", freq: 110, vol: 1.0 }],
+        1: [
+          { type: "triangle", freq: 165, vol: 0.7 },
+          { type: "sine", freq: 220, vol: 0.35 }
+        ]
+      };
+
+      function getActiveIndex() {
+        const projects = Array.from(document.querySelectorAll(".project"));
+        return Math.max(0, projects.findIndex((p) => p.classList.contains("active-project")));
+      }
+
+      function isDiagramMode() {
+        const projects = Array.from(document.querySelectorAll(".project"));
+        const active = projects[getActiveIndex()];
+        const img = active ? active.querySelector("figure img") : null;
+        return Boolean(img && (img.getAttribute("src") || "").includes("diagram.svg"));
       }
 
       function syncMeta() {
-        const projects = Array.from(document.querySelectorAll(".project"));
-        const idx = Math.max(0, projects.findIndex((p) => p.classList.contains("active-project")));
-        const active = projects[idx];
-        const img = active ? active.querySelector("figure img") : null;
-        const isDiagram = img && (img.getAttribute("src") || "").includes("diagram.svg");
+        const idx = getActiveIndex();
+        const isDiagram = isDiagramMode();
         const data = (META[idx] || META[0])[isDiagram ? "diagram" : "anim"];
+
         if (titleEl) titleEl.textContent = data.title;
         if (specsEl) specsEl.textContent = data.specs;
+
         if (diagramBtn) {
           diagramBtn.dataset.mode = isDiagram ? "diagram" : "anim";
           diagramBtn.textContent = isDiagram ? "MOTION" : "DIAGRAM";
-          diagramBtn.classList.toggle("active", Boolean(isDiagram));
+          diagramBtn.classList.toggle("active", isDiagram);
+        }
+
+        // Disable audio completely while viewing static DIAGRAM
+        if (isDiagram) {
+          hardStopAudio();
+          if (audioBtn) {
+            audioBtn.disabled = true;
+            audioBtn.style.opacity = "0.4";
+          }
+          if (volSlider) {
+            volSlider.disabled = true;
+            volSlider.style.opacity = "0.4";
+          }
+        } else {
+          if (audioBtn) {
+            audioBtn.disabled = false;
+            audioBtn.style.opacity = "1";
+          }
+          if (volSlider) {
+            volSlider.disabled = false;
+            volSlider.style.opacity = "1";
+          }
         }
       }
 
@@ -1252,6 +1289,7 @@ figcaption {
       }
 
       function startAudio() {
+        if (isDiagramMode()) return; // static diagram stays silent
         hardStopAudio();
         const AudioCtor = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtor) return;
@@ -1268,12 +1306,19 @@ figcaption {
         A.gain.gain.value = vol * 0.15;
         A.gain.connect(A.ctx.destination);
 
-        const osc = A.ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.value = 110;
-        osc.connect(A.gain);
-        osc.start();
-        A.oscs.push(osc);
+        const profile = AUDIO_PROFILES[getActiveIndex()] || AUDIO_PROFILES[0];
+        profile.forEach((voice) => {
+          const g = A.ctx.createGain();
+          g.gain.value = voice.vol;
+          g.connect(A.gain);
+
+          const osc = A.ctx.createOscillator();
+          osc.type = voice.type;
+          osc.frequency.value = voice.freq;
+          osc.connect(g);
+          osc.start();
+          A.oscs.push(osc);
+        });
 
         if (audioBtn) {
           audioBtn.dataset.audio = "on";
@@ -1285,6 +1330,7 @@ figcaption {
       if (audioBtn) {
         audioBtn.addEventListener("click", (e) => {
           e.preventDefault();
+          if (isDiagramMode()) return;
           if (audioBtn.dataset.audio === "on") hardStopAudio();
           else startAudio();
         });
@@ -1292,6 +1338,7 @@ figcaption {
 
       if (volSlider) {
         volSlider.addEventListener("input", () => {
+          if (isDiagramMode()) return;
           const val = Number(volSlider.value);
           if (val <= 0) {
             hardStopAudio();
@@ -1305,17 +1352,22 @@ figcaption {
 
       if (diagramBtn) {
         diagramBtn.addEventListener("click", () => {
-          const active = getActiveProject();
+          const projects = Array.from(document.querySelectorAll(".project"));
+          const active = projects[getActiveIndex()];
           const img = active ? active.querySelector("figure img") : null;
           if (!img) return;
           const src = img.getAttribute("src") || "";
           const isAnim = src.includes("animation.svg");
-          img.setAttribute("src", isAnim ? src.replace("animation.svg", "diagram.svg") : src.replace("diagram.svg", "animation.svg"));
+          img.setAttribute(
+            "src",
+            isAnim
+              ? src.replace("animation.svg", "diagram.svg")
+              : src.replace("diagram.svg", "animation.svg")
+          );
           syncMeta();
         });
       }
 
-      // Stop audio and sync top/bottom text whenever switching projects in the dock
       document.querySelectorAll(".dock-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           hardStopAudio();
