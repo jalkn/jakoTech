@@ -903,6 +903,38 @@ figcaption {
   justify-content: flex-end !important;
 }
 
+
+/* === STACKED BOTTOM META PLAQUE (RIGHT-ALIGNED) === */
+.meta-stack {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  padding: 0.45rem 1.5rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.meta-stack .meta-bar {
+  border: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  justify-content: flex-end !important;
+  text-align: right;
+}
+.meta-stack #meta-top-title {
+  color: var(--cyan);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.meta-stack #meta-bottom-specs {
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+}
+
 </style>
 </head>
 <body>
@@ -921,9 +953,6 @@ figcaption {
         </svg>
       </a>
     </header>
-    <div class="meta-bar meta-top" id="meta-top" aria-label="Project title">
-      <span class="meta-left" id="meta-top-title">HELIO-BIOKINETIC MOTION LOOP</span>
-    </div>
 
     <main>
       <section class="project" id="helio-convergence">
@@ -962,8 +991,13 @@ figcaption {
         </div>
       </section>
     </main>
-        <div class="meta-bar meta-bottom" id="meta-bottom" aria-label="Project specs">
-      <span class="meta-right" id="meta-bottom-specs">CYCLE 10s · NODES 240 · SMIL NATIVE</span>
+    <div class="meta-stack" aria-label="Project title and specs">
+      <div class="meta-bar meta-top" id="meta-top">
+        <span class="meta-left" id="meta-top-title">HELIO-BIOKINETIC MOTION LOOP</span>
+      </div>
+      <div class="meta-bar meta-bottom" id="meta-bottom">
+        <span class="meta-right" id="meta-bottom-specs">CYCLE 10s · NODES 240 · SMIL NATIVE</span>
+      </div>
     </div>
     <div class="control-bar" aria-label="Project controls">
       <button type="button" class="btn-tool bar-audio-toggle" data-audio="off">AUDIO: OFF</button>

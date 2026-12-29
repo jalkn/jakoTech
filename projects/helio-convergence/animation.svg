@@ -303,6 +303,5 @@
   <circle cx="480.0" cy="128.1" r="2.2" fill="#64748B" opacity="0.7"/>  <text x="480.0" y="118.1" text-anchor="middle" fill="#64748B" font-size="8.5" letter-spacing="1">ZENITH</text>
   <circle cx="630.3" cy="229.4" r="2.2" fill="#64748B" opacity="0.7"/>  <text x="630.3" y="219.4" text-anchor="middle" fill="#64748B" font-size="8.5" letter-spacing="1">ENDURANCE</text>
   <circle cx="762.9" cy="357.9" r="2.2" fill="#64748B" opacity="0.7"/>  <text x="762.9" y="347.9" text-anchor="middle" fill="#64748B" font-size="8.5" letter-spacing="1">DRIFT</text>
-  <circle cx="877.9" cy="466.6" r="2.2" fill="#64748B" opacity="0.7"/>  <text x="877.9" y="456.6" text-anchor="middle" fill="#64748B" font-size="8.5" letter-spacing="1">DUSK</text>
-  <text x="60" y="38" fill="#00D2FE" font-size="12" font-weight="600" letter-spacing="2">JAKO // HELIO-BIOKINETIC MOTION LOOP</text>  <text x="900" y="38" text-anchor="end" fill="#64748B" font-size="10" letter-spacing="1">CYCLE 10s · NODES 240 · SMIL NATIVE</text>  <text x="60" y="576" fill="#64748B" font-size="9" letter-spacing="0.8">INPUT: project.json  →  ENGINE: animation.py  →  ARTIFACT: animation.svg</text>  <text x="900" y="576" text-anchor="end" fill="#3B82F6" font-size="9" letter-spacing="0.8">SUN · BODY · HEART</text></g>
+  <circle cx="877.9" cy="466.6" r="2.2" fill="#64748B" opacity="0.7"/>  <text x="877.9" y="456.6" text-anchor="middle" fill="#64748B" font-size="8.5" letter-spacing="1">DUSK</text></g>
 </svg>
