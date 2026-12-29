@@ -791,6 +791,24 @@ figcaption {
   gap: 0.5rem;
 }
 
+
+/* === LOCKED CONTROL BAR ABOVE PROJECT DOCK === */
+.control-bar {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.5rem 1.5rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.control-bar .btn-tool {
+  white-space: nowrap;
+}
+
 </style>
 </head>
 <body>
@@ -825,16 +843,6 @@ figcaption {
               data-alt-src="projects/helio-convergence/diagram.svg"
               data-alt-label="VIEW BLUEPRINT"
             />
-            <figcaption>
-              <span class="actions">
-                <div class="inline-tools">
-          <button type="button" class="btn-tool btn-audio-toggle" data-audio="off">AUDIO: OFF</button>
-          <label class="inline-vol" title="Volume">VOL <input type="range" class="vol-slider-inline" min="0" max="1" step="0.01" value="0.25" /></label>
-        </div>
-        <button type="button" class="btn-info" data-info="01 — HELIO-BIOKINETIC CONVERGENCE&#10;Connects solar position, heart rate, and kinetic load (SUN · BODY · HEART).&#10;&#10;• Grid: 20×12 · 240 nodes · 8 telemetry phases&#10;• Input: project.json&#10;• Process: generate.py & animation.py&#10;• Output: diagram.svg & animation.svg (10s SMIL)">INFO</button>
-                <button type="button" class="btn-toggle-view" data-anim="projects/helio-convergence/animation.svg" data-diagram="projects/helio-convergence/diagram.svg" data-mode="anim">DIAGRAM</button>
-              </span>
-            </figcaption>
           </figure>
         </div>
       </section>
@@ -853,20 +861,16 @@ figcaption {
               data-alt-src="projects/pipeline-to-motion/diagram.svg"
               data-alt-label="VIEW BLUEPRINT"
             />
-            <figcaption>
-              <span class="actions">
-                <div class="inline-tools">
-          <button type="button" class="btn-tool btn-audio-toggle" data-audio="off">AUDIO: OFF</button>
-          <label class="inline-vol" title="Volume">VOL <input type="range" class="vol-slider-inline" min="0" max="1" step="0.01" value="0.25" /></label>
-        </div>
-        <button type="button" class="btn-info" data-info="02 — PIPELINE-TO-MOTION&#10;Transforms a JSON execution graph into a live data-flow diagram with SMIL packet streams along cubic Bezier splines.&#10;&#10;• Graph: 5 stages · 8 nodes · 9 edges · 344 ms total&#10;• Input: project.json&#10;• Process: generate.py & animation.py (Bezier)&#10;• Output: diagram.svg & animation.svg (SMIL)">INFO</button>
-                <button type="button" class="btn-toggle-view" data-anim="projects/pipeline-to-motion/animation.svg" data-diagram="projects/pipeline-to-motion/diagram.svg" data-mode="anim">DIAGRAM</button>
-              </span>
-            </figcaption>
           </figure>
         </div>
       </section>
     </main>
+    <div class="control-bar" aria-label="Project controls">
+      <button type="button" class="btn-tool bar-audio-toggle" data-audio="off">AUDIO: OFF</button>
+      <label class="inline-vol" title="Volume">VOL <input type="range" class="vol-slider-inline" id="bar-vol" min="0" max="1" step="0.01" value="0.25" /></label>
+      <button type="button" class="btn-tool bar-info-btn">INFO</button>
+      <button type="button" class="btn-tool bar-diagram-btn" data-mode="anim">DIAGRAM</button>
+    </div>
     <nav class="project-dock" aria-label="Projects">
       <button type="button" class="dock-btn active" data-project-target="0">01 // HELIO</button>
       <button type="button" class="dock-btn" data-project-target="1">02 // PIPELINE</button>
@@ -1071,6 +1075,120 @@ figcaption {
             if (readout) readout.textContent = "100%";
             if (slider) slider.value = "0.25";
           });
+        });
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const audioBtn = document.querySelector(".bar-audio-toggle");
+      const volSlider = document.getElementById("bar-vol");
+      const infoBtn = document.querySelector(".bar-info-btn");
+      const diagramBtn = document.querySelector(".bar-diagram-btn");
+
+      let audioCtx = null;
+      let gainNode = null;
+      let osc = null;
+
+      function getActiveProject() {
+        return document.querySelector(".project.active-project");
+      }
+
+      function stopAudio() {
+        if (osc) {
+          try { osc.stop(); osc.disconnect(); } catch (_) {}
+          osc = null;
+        }
+        if (audioBtn) {
+          audioBtn.dataset.audio = "off";
+          audioBtn.textContent = "AUDIO: OFF";
+          audioBtn.classList.remove("active");
+        }
+      }
+
+      function startAudio() {
+        stopAudio();
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        osc = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 110;
+        gainNode.gain.value = Number(volSlider ? volSlider.value : 0.25) * 0.15;
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start();
+
+        if (audioBtn) {
+          audioBtn.dataset.audio = "on";
+          audioBtn.textContent = "AUDIO: ON";
+          audioBtn.classList.add("active");
+        }
+      }
+
+      if (audioBtn) {
+        audioBtn.addEventListener("click", () => {
+          if (audioBtn.dataset.audio === "on") stopAudio();
+          else startAudio();
+        });
+      }
+
+      if (volSlider) {
+        volSlider.addEventListener("input", () => {
+          if (gainNode) gainNode.gain.value = Number(volSlider.value) * 0.15;
+        });
+      }
+
+      if (infoBtn) {
+        infoBtn.addEventListener("click", () => {
+          const active = getActiveProject();
+          if (!active) return;
+          const img = active.querySelector("figure img");
+          const overlay = document.getElementById("info-overlay");
+          const textEl = document.getElementById("info-text");
+          if (overlay && textEl) {
+            textEl.textContent = (img && (img.getAttribute("alt") || img.getAttribute("data-info"))) || "JAKO Generative System";
+            overlay.classList.add("open");
+          }
+        });
+      }
+
+      if (diagramBtn) {
+        diagramBtn.addEventListener("click", () => {
+          const active = getActiveProject();
+          const img = active ? active.querySelector("figure img") : null;
+          if (!img) return;
+
+          const src = img.getAttribute("src") || "";
+          const isAnim = src.includes("animation.svg");
+          const nextSrc = isAnim
+            ? src.replace("animation.svg", "diagram.svg")
+            : src.replace("diagram.svg", "animation.svg");
+
+          img.setAttribute("src", nextSrc);
+          diagramBtn.dataset.mode = isAnim ? "diagram" : "anim";
+          diagramBtn.textContent = isAnim ? "MOTION" : "DIAGRAM";
+          diagramBtn.classList.toggle("active", isAnim);
+        });
+      }
+
+      // Reset audio, volume & diagram button state on project switch
+      document.querySelectorAll(".dock-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopAudio();
+          if (volSlider) volSlider.value = "0.25";
+          if (diagramBtn) {
+            const active = getActiveProject();
+            const img = active ? active.querySelector("figure img") : null;
+            const isDiagram = img && (img.getAttribute("src") || "").includes("diagram.svg");
+            diagramBtn.dataset.mode = isDiagram ? "diagram" : "anim";
+            diagramBtn.textContent = isDiagram ? "MOTION" : "DIAGRAM";
+            diagramBtn.classList.toggle("active", Boolean(isDiagram));
+          }
         });
       });
     })();
