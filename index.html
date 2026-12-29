@@ -1012,9 +1012,9 @@ figcaption {
       <button type="button" class="btn-tool bar-diagram-btn" data-mode="anim">DIAGRAM</button>
     </div>
     <nav class="project-dock" aria-label="Projects">
-      <button type="button" class="dock-btn active" data-project-target="0">01 // HELIO</button>
-      <button type="button" class="dock-btn" data-project-target="1">02 // PIPELINE</button>
-      <button type="button" class="dock-btn" data-index="2">03 // P.U.L.S.</button>
+      <button type="button" class="dock-btn active" data-project-target="0">HELIO</button>
+      <button type="button" class="dock-btn" data-project-target="1">PIPELINE</button>
+      <button type="button" class="dock-btn" data-index="2">P.U.L.S.</button>
     </nav>
     <footer class="jako-footer">
       <span class="jako-footer-text">JAKO.RESEARCH 2008-NOW</span>
@@ -1434,6 +1434,52 @@ figcaption {
       });
 
       syncMeta();
+    })();
+  </script>
+  <script>
+    (() => {
+      const dock = document.querySelector(".project-dock");
+      if (!dock) return;
+
+      dock.addEventListener("click", (e) => {
+        const btn = e.target.closest(".dock-btn");
+        if (!btn) return;
+
+        const btns = Array.from(dock.querySelectorAll(".dock-btn"));
+        const idx = btns.indexOf(btn);
+        if (idx < 0) return;
+
+        // Clear all active states first so two buttons can never stay blue
+        btns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const projects = Array.from(document.querySelectorAll(".project"));
+        projects.forEach((p, i) => {
+          p.classList.toggle("active-project", i === idx);
+        });
+
+        // Hard-stop any running audio
+        if (window.__jakoAudio) {
+          while (window.__jakoAudio.oscs.length) {
+            const o = window.__jakoAudio.oscs.pop();
+            try { o.stop(); o.disconnect(); } catch (_) {}
+          }
+          if (window.__jakoAudio.gain) {
+            try { window.__jakoAudio.gain.gain.value = 0; } catch (_) {}
+          }
+          if (window.__jakoAudio.ctx && window.__jakoAudio.ctx.state === "running") {
+            try { window.__jakoAudio.ctx.suspend(); } catch (_) {}
+          }
+        }
+        const audioBtn = document.querySelector(".bar-audio-toggle");
+        if (audioBtn) {
+          audioBtn.dataset.audio = "off";
+          audioBtn.textContent = "AUDIO: OFF";
+          audioBtn.classList.remove("active");
+        }
+        const volSlider = document.getElementById("bar-vol");
+        if (volSlider) volSlider.value = "0.25";
+      }, true);
     })();
   </script>
 </body>
