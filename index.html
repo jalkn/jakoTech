@@ -809,6 +809,73 @@ figcaption {
   white-space: nowrap;
 }
 
+
+/* === LOCKED METADATA BARS (OUTSIDE PROJECT CARD) === */
+.meta-bar {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 1.5rem;
+  background: var(--surface);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.meta-top {
+  border-bottom: 1px solid var(--border);
+}
+
+.meta-bottom {
+  border-top: 1px solid var(--border);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+}
+
+.meta-top .meta-left {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.meta-top .meta-right,
+.meta-bottom .meta-left {
+  color: var(--muted);
+}
+
+.meta-bottom .meta-right {
+  color: var(--cyan);
+}
+
+
+/* === SIMPLIFIED CENTERED META BARS === */
+.meta-bar {
+  justify-content: center !important;
+  text-align: center;
+}
+.meta-bottom .meta-left {
+  color: var(--muted);
+}
+
+
+/* === SINGLE BOTTOM META BAR (TITLE LEFT, SPECS RIGHT) === */
+.meta-bar.meta-bottom {
+  justify-content: space-between !important;
+  text-align: left;
+  padding: 0.45rem 1.5rem;
+}
+.meta-bottom #meta-bottom-title {
+  color: var(--cyan);
+  font-weight: 600;
+}
+.meta-bottom #meta-bottom-specs {
+  color: var(--muted);
+}
+
 </style>
 </head>
 <body>
@@ -865,10 +932,13 @@ figcaption {
         </div>
       </section>
     </main>
+        <div class="meta-bar meta-bottom" id="meta-bottom" aria-label="Project title and specs">
+      <span class="meta-left" id="meta-bottom-title">HELIO-BIOKINETIC MOTION LOOP</span>
+      <span class="meta-right" id="meta-bottom-specs">CYCLE 10s · NODES 240 · SMIL NATIVE</span>
+    </div>
     <div class="control-bar" aria-label="Project controls">
       <button type="button" class="btn-tool bar-audio-toggle" data-audio="off">AUDIO: OFF</button>
       <label class="inline-vol" title="Volume">VOL <input type="range" class="vol-slider-inline" id="bar-vol" min="0" max="1" step="0.01" value="0.25" /></label>
-      <button type="button" class="btn-tool bar-info-btn">INFO</button>
       <button type="button" class="btn-tool bar-diagram-btn" data-mode="anim">DIAGRAM</button>
     </div>
     <nav class="project-dock" aria-label="Projects">
@@ -1139,7 +1209,14 @@ figcaption {
 
       if (volSlider) {
         volSlider.addEventListener("input", () => {
-          if (gainNode) gainNode.gain.value = Number(volSlider.value) * 0.15;
+          const val = Number(volSlider.value);
+          if (val <= 0) {
+            stopAudio();
+          } else if (audioBtn && audioBtn.dataset.audio !== "on") {
+            startAudio();
+          } else if (gainNode) {
+            gainNode.gain.value = val * 0.15;
+          }
         });
       }
 
@@ -1191,6 +1268,62 @@ figcaption {
           }
         });
       });
+    })();
+  </script>
+  <script>
+    (() => {
+      const META = {
+        0: {
+          anim: {
+            title: "HELIO-BIOKINETIC MOTION LOOP",
+            specs: "CYCLE 10s · NODES 240 · SMIL NATIVE"
+          },
+          diagram: {
+            title: "HELIO-BIOKINETIC CONVERGENCE",
+            specs: "GRID 20×12 · NODES 240 · PHASES 8"
+          }
+        },
+        1: {
+          anim: {
+            title: "PIPELINE-TO-MOTION LOOP",
+            specs: "8 NODES · 9 STREAMS · 344 ms"
+          },
+          diagram: {
+            title: "PIPELINE-TO-MOTION BLUEPRINT",
+            specs: "8 NODES · 9 EDGES · 344 ms TOTAL"
+          }
+        }
+      };
+
+      const titleEl = document.getElementById("meta-bottom-title");
+      const specsEl = document.getElementById("meta-bottom-specs");
+
+      function getCurrentIndex() {
+        const projects = Array.from(document.querySelectorAll(".project"));
+        const idx = projects.findIndex((p) => p.classList.contains("active-project"));
+        return idx >= 0 ? idx : 0;
+      }
+
+      function syncMeta() {
+        const idx = getCurrentIndex();
+        const active = document.querySelector(".project.active-project");
+        const img = active ? active.querySelector("figure img") : null;
+        const isDiagram = img && (img.getAttribute("src") || "").includes("diagram.svg");
+        const data = (META[idx] || META[0])[isDiagram ? "diagram" : "anim"];
+        if (titleEl) titleEl.textContent = data.title;
+        if (specsEl) specsEl.textContent = data.specs;
+      }
+
+      document.querySelectorAll(".dock-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setTimeout(syncMeta, 0));
+      });
+
+      const diagramBtn = document.querySelector(".bar-diagram-btn");
+      if (diagramBtn) {
+        diagramBtn.addEventListener("click", () => setTimeout(syncMeta, 0));
+      }
+
+      syncMeta();
     })();
   </script>
 </body>
